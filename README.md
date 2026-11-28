@@ -23,7 +23,7 @@
 ### Installation on Unraid
 
 1. **Via Community Applications (or XML template):**
-   - Download or reference the template [`templates/plex-auto-remover.xml`](templates/plex-auto-remover.xml).
+   - The template is maintained in the central repository: [`plex-auto-remover.xml`](https://github.com/sushiflux/unraid-templates/blob/main/templates/plex-auto-remover.xml) (raw: `https://raw.githubusercontent.com/sushiflux/unraid-templates/main/templates/plex-auto-remover.xml`).
    - **Web UI Port:** `5281` (mapped to container port `8080`).
    - **AppData Config (`/config`):** Point to a cache or pool drive such as `/mnt/cache/appdata/plex-auto-remover` (recommended for the SQLite database).
    - **Media Share (`/media`):** Mount your Unraid media share (e.g. `/mnt/user/media`) with Read/Write access.
@@ -53,7 +53,7 @@ Open the **Docker** tab in Unraid, click **Check for Updates**, and then **Updat
 ### Installation auf Unraid
 
 1. **Über Community Applications (oder XML-Template):**
-   - Template [`templates/plex-auto-remover.xml`](templates/plex-auto-remover.xml) verwenden.
+   - Das Template liegt im zentralen Repository: [`plex-auto-remover.xml`](https://github.com/sushiflux/unraid-templates/blob/main/templates/plex-auto-remover.xml) (Raw: `https://raw.githubusercontent.com/sushiflux/unraid-templates/main/templates/plex-auto-remover.xml`).
    - **Web UI Port:** `5281` (auf Container-Port `8080`).
    - **AppData Config (`/config`):** Auf einen Cache- oder Pool-Pfad legen, z. B. `/mnt/cache/appdata/plex-auto-remover` (wichtig für SQLite).
    - **Media Share (`/media`):** Deinen Unraid-Medien-Share (z. B. `/mnt/user/media`) mit Lese-/Schreibrechten (`rw`) einbinden.
