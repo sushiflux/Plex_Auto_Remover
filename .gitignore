@@ -9,3 +9,8 @@ dist/
 *.db-shm
 .env
 *.tsbuildinfo
+
+# Browser suite output (reports, traces, session state of a run)
+frontend/e2e/.results/
+frontend/e2e/.auth/
+frontend/coverage/

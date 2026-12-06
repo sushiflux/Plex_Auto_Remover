@@ -1,0 +1,38 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "totalSize": 5,
+    "offset": 0,
+    "Metadata": [
+      {
+        "historyKey": "/status/sessions/history/9005",
+        "key": "/library/metadata/5001",
+        "ratingKey": "5001",
+        "librarySectionID": "2",
+        "parentKey": "/library/metadata/4001",
+        "grandparentKey": "/library/metadata/3001",
+        "title": "Pilot",
+        "grandparentTitle": "Some Show",
+        "type": "episode",
+        "thumb": "/library/metadata/5001/thumb/1700000000",
+        "index": 1,
+        "parentIndex": 1,
+        "viewedAt": 1763000000,
+        "accountID": 7,
+        "deviceID": 3
+      },
+      {
+        "historyKey": "/status/sessions/history/9004",
+        "key": "/library/metadata/101",
+        "ratingKey": "101",
+        "librarySectionID": "1",
+        "title": "A Movie",
+        "type": "movie",
+        "thumb": "/library/metadata/101/thumb/1700000000",
+        "viewedAt": 1762000000,
+        "accountID": 1,
+        "deviceID": 1
+      }
+    ]
+  }
+}

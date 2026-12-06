@@ -1,10 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using PlexAutoRemover.Data;
+using PlexAutoRemover.Endpoints;
+using PlexAutoRemover.Models;
+using PlexAutoRemover.Security;
+using PlexAutoRemover.Services.Deletion;
 
 namespace PlexAutoRemover.Services;
 
 public sealed class ScanSchedulerService(
     IServiceScopeFactory scopeFactory,
+    ScanCoordinator coordinator,
     ILogger<ScanSchedulerService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -17,6 +22,10 @@ public sealed class ScanSchedulerService(
             try
             {
                 await CheckAndRunIfDueAsync(stoppingToken);
+            }
+            catch (ApiException ex)
+            {
+                logger.LogWarning("Geplanter Scan fehlgeschlagen: {Code} – {Message}", ex.Code, ex.Message);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -38,29 +47,40 @@ public sealed class ScanSchedulerService(
     {
         await using var scope = scopeFactory.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var settings = await db.Settings.FirstOrDefaultAsync(ct);
-        if (settings is null || string.IsNullOrWhiteSpace(settings.PlexUrl) || string.IsNullOrWhiteSpace(settings.PlexToken))
+        var settings = await db.Settings.AsNoTracking().OrderBy(x => x.Id).FirstOrDefaultAsync(ct);
+        if (settings is null || string.IsNullOrWhiteSpace(settings.PlexUrl) || string.IsNullOrWhiteSpace(settings.PlexTokenProtected))
             return;
 
         if (!settings.NextScanAt.HasValue || settings.NextScanAt.Value > DateTimeOffset.UtcNow)
             return;
 
-        var scanner = scope.ServiceProvider.GetRequiredService<ScannerService>();
-        logger.LogInformation("Starting scheduled Plex scan");
-        var summary = await scanner.RunScanAsync(sendNotification: true, ct);
-
-        if (settings.AutoDeleteOnScan && summary.CandidateCount > 0)
+        using var lease = coordinator.TryEnter(ScanCoordinator.Scan);
+        if (lease is null)
         {
-            var pendingIds = await db.Candidates
-                .Where(c => c.Status == "pending")
-                .Select(c => c.Id)
-                .ToListAsync(ct);
-
-            if (pendingIds.Count > 0)
-            {
-                logger.LogInformation("AutoDeleteOnScan enabled: deleting {Count} candidates automatically", pendingIds.Count);
-                await scanner.ExecuteDeletionsAsync(pendingIds, dryRunOverride: null, ct);
-            }
+            logger.LogInformation("Geplanter Scan übersprungen: {Operation} läuft bereits.", coordinator.CurrentOperation);
+            return;
         }
+
+        var scanner = scope.ServiceProvider.GetRequiredService<ScannerService>();
+        var activity = scope.ServiceProvider.GetRequiredService<ActivityLogger>();
+        logger.LogInformation("Geplanter Plex-Scan startet");
+        // No HTTP request in this scope, so the activity log and the deletion log record "System".
+        var summary = await ScanEndpoints.RunLoggedAsync(scanner, activity, "scheduled", sendNotification: true, ct);
+
+        if (!settings.AutoDeleteOnScan || summary.CandidateCount == 0)
+            return;
+
+        var pendingIds = await db.Candidates
+            .Where(c => c.Status == CandidateStatus.Pending)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+        if (pendingIds.Count == 0)
+            return;
+
+        logger.LogInformation("Automatisches Löschen aktiv: {Count} Kandidaten werden erneut geprüft und gelöscht", pendingIds.Count);
+        var deletion = scope.ServiceProvider.GetRequiredService<DeletionService>();
+        var result = await deletion.ExecuteAsync(pendingIds, dryRunOverride: null, ct);
+        logger.LogInformation("Automatisches Löschen: {Ok} gelöscht, {Failed} fehlgeschlagen, {Skipped} übersprungen",
+            result.SucceededCount, result.FailedCount, result.SkippedCount);
     }
 }

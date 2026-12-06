@@ -1,0 +1,21 @@
+{
+  "_comment": "Named destinations in both manual PDFs. The app opens /api/manual/{lang}#nameddest=<id>. Every id must exist in HANDBUCH.md and HANDBOOK.md as a heading suffix {#id}; scripts/build-docs.mjs fails otherwise.",
+  "anchors": [
+    "uebersicht",
+    "kandidaten",
+    "nie-loeschen",
+    "loeschprotokoll",
+    "admin-benutzer",
+    "admin-plex-benutzer",
+    "admin-aktivitaet",
+    "admin-plex-server",
+    "admin-pruefregeln",
+    "admin-loeschen",
+    "admin-pfad-mapping",
+    "admin-discord",
+    "admin-updates",
+    "konto",
+    "anmeldung",
+    "einrichtung"
+  ]
+}

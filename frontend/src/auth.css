@@ -1,0 +1,481 @@
+/* Sign-in screens, account, user administration. Same tokens as index.css; imported from there. */
+@layer components {
+  /* ---------- sign-in screens (brand panel A: fixed dark, not theme-aware) ---------- */
+  .auth {
+    display: grid;
+    grid-template-columns: minmax(420px, 1fr) 2fr;
+    min-height: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 32px;
+    background: var(--c-surface);
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .auth-top {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .auth-top .seg > button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+  .auth-body {
+    width: 100%;
+    max-width: 400px;
+    margin: 6vh auto 0;
+  }
+  .auth-body h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .auth-body .sub {
+    color: var(--c-text-muted);
+    margin-bottom: 22px;
+  }
+  .auth-ver {
+    margin-top: auto;
+    padding-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--c-text-muted);
+    flex: none;
+  }
+  .steps {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .steps i {
+    flex: 1;
+    height: 3px;
+    background: var(--c-border);
+  }
+  .steps i.on {
+    background: var(--c-accent);
+  }
+  .linkbtn {
+    color: var(--c-accent-text);
+    font-weight: 600;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .linkbtn:hover {
+    text-decoration: underline;
+  }
+  .pathbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--c-surface-alt);
+    border-radius: var(--r-control);
+    font-size: 12px;
+    margin-bottom: 14px;
+    color: var(--c-text-muted);
+  }
+  .brand {
+    --b-panel: #0f172a;
+    --b-text: #f1f5f9;
+    --b-muted: #cbd5e1;
+    --b-accent: #fbbf24;
+    --b-card: #172136;
+    position: relative;
+    overflow: hidden;
+    padding: 56px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    background: var(--b-panel);
+    color: var(--b-text);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .brand .bhead {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+  }
+  .brand .wm {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .brand h2.tag-l {
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    max-width: 620px;
+    position: relative;
+    z-index: 1;
+  }
+  .brand p.tag-s {
+    font-size: 16px;
+    max-width: 560px;
+    color: var(--b-muted);
+    position: relative;
+    z-index: 1;
+  }
+  .brand .feats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    max-width: 660px;
+    position: relative;
+    z-index: 1;
+  }
+  .brand .feats .feat:last-child {
+    grid-column: 1 / -1;
+  }
+  .feat {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r-card);
+    padding: 16px 18px 16px 22px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--b-card);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .feat::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--b-accent);
+  }
+  .feat b {
+    display: block;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .feat span.t {
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--b-muted);
+  }
+  .feat .fi {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-control);
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--b-accent);
+  }
+  .brand .art {
+    position: absolute;
+    right: -70px;
+    top: -70px;
+    width: 320px;
+    height: 320px;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+  .brand .art-2 {
+    position: absolute;
+    right: -90px;
+    bottom: -110px;
+    width: 340px;
+    height: 340px;
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  @media (max-width: 1023px) {
+    .auth {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      overflow: auto;
+      height: auto;
+      min-height: 100%;
+    }
+    .brand {
+      order: -1;
+      padding: 20px 20px 18px;
+      gap: 6px;
+      border-left: 0;
+    }
+    .brand .bhead svg {
+      width: 40px;
+      height: 40px;
+    }
+    .brand .wm {
+      font-size: 18px;
+    }
+    .brand h2.tag-l,
+    .brand .feats,
+    .brand .art,
+    .brand .art-2 {
+      display: none;
+    }
+    .brand p.tag-s {
+      font-size: 13px;
+    }
+    .auth-form {
+      padding: 20px;
+      overflow: visible;
+    }
+    .auth-body {
+      margin-top: 20px;
+    }
+  }
+
+  /* ---------- password rules, QR, recovery codes ---------- */
+  .rules {
+    list-style: none;
+    margin: 6px 0 10px;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 12px;
+    min-height: 66px;
+    align-content: start;
+  }
+  .rules li {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--c-text-muted);
+  }
+  .rules li.ok {
+    color: var(--c-success);
+  }
+  .rules li.bad {
+    color: var(--c-danger-text);
+    font-weight: 500;
+  }
+  .qr {
+    width: 168px;
+    height: 168px;
+    background: #fff;
+    padding: 10px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--c-border);
+    flex: none;
+  }
+  .qr svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 14px;
+    padding: 12px 14px;
+    background: var(--c-surface-alt);
+    border-radius: var(--r-control);
+    font-family: ui-monospace, Consolas, "DejaVu Sans Mono", monospace;
+    font-size: 13px;
+    user-select: all;
+  }
+  .stepno {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--c-accent-fill);
+    color: var(--c-on-accent);
+    display: inline-grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex: none;
+  }
+  .warn-box {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 10px 12px 10px 16px;
+    background: var(--c-accent-soft);
+    color: var(--c-text);
+    border-radius: var(--r-control);
+    font-size: 13px;
+    position: relative;
+    overflow: hidden;
+  }
+  .warn-box::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--c-accent);
+  }
+  .warn-box svg {
+    color: var(--c-accent-text);
+    margin-top: 2px;
+    flex: none;
+  }
+
+  /* ---------- user area in the sidebar (name + logout as one connected group, menu attached above) ---------- */
+  .ug-name {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    text-align: left;
+    border-radius: 0 0 0 var(--r-control);
+    min-height: 48px;
+  }
+  .ug-name:hover,
+  .ug-out:hover {
+    background: var(--c-surface-alt);
+  }
+  .ug-name .tx {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .ug-name .tx b {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ug-name .tx small {
+    color: var(--c-text-muted);
+    font-size: 12px;
+  }
+  .ug-out {
+    width: 48px;
+    display: grid;
+    place-items: center;
+    color: var(--c-text-muted);
+    border-radius: 0 0 var(--r-control) 0;
+  }
+  .ug-out:hover {
+    color: var(--c-danger-text);
+  }
+  .ugw.open {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+  .ugw .ug-menu {
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    bottom: calc(100% + 1px);
+    z-index: 25;
+    background: var(--c-surface);
+    border: 1px solid var(--c-control-border);
+    border-bottom: 0;
+    border-radius: var(--r-control) var(--r-control) 0 0;
+    box-shadow: var(--shadow-pop);
+    padding: 4px 0;
+  }
+  .ug-menu button {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--c-text-muted);
+    font-weight: 500;
+    text-align: left;
+  }
+  .ug-menu button:hover {
+    color: var(--c-text);
+    background: var(--c-surface-alt);
+  }
+  .ug-menu button.on {
+    color: var(--c-accent-text);
+    font-weight: 600;
+  }
+  .ugw.rail-g {
+    width: 44px;
+    margin: 8px auto;
+  }
+  .ugw.rail-g .ug {
+    flex-direction: column;
+  }
+  .ugw.rail-g .ug-name {
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--r-control) var(--r-control) 0 0;
+    min-height: 44px;
+  }
+  .ugw.rail-g .ug-div {
+    width: auto;
+    height: 1px;
+  }
+  .ugw.rail-g .ug-out {
+    width: auto;
+    height: 44px;
+    border-radius: 0 0 var(--r-control) var(--r-control);
+  }
+  .ugw.rail-g .ug-menu {
+    left: calc(100% - 1px);
+    right: auto;
+    bottom: -1px;
+    width: 230px;
+    border: 1px solid var(--c-control-border);
+    border-radius: 0 var(--r-control) var(--r-control) 0;
+  }
+  .ugw.cur::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--c-accent);
+    border-radius: var(--r-control) 0 0 var(--r-control);
+  }
+
+  /* ---------- compact matrix cells (users x roles) ---------- */
+  .mx {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--c-control-border);
+    display: inline-grid;
+    place-items: center;
+    background: var(--c-surface);
+    color: transparent;
+  }
+  .mx.on {
+    background: var(--c-accent-fill);
+    border-color: var(--c-accent-fill);
+    color: var(--c-on-accent);
+  }
+  .mx.lock {
+    border-style: dashed;
+    color: var(--c-text-muted);
+    background: var(--c-surface-alt);
+    cursor: not-allowed;
+  }
+  .mx.lock.on {
+    background: var(--c-surface-alt);
+  }
+  /* the matrix target is 44px without enlarging the visible 32px cell */
+  .mx-hit {
+    width: 44px;
+    height: 44px;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+  }
+}

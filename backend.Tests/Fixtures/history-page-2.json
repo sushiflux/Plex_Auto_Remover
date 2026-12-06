@@ -1,0 +1,30 @@
+{
+  "MediaContainer": {
+    "size": 2,
+    "totalSize": 5,
+    "offset": 2,
+    "Metadata": [
+      {
+        "historyKey": "/status/sessions/history/9003",
+        "key": "/library/metadata/101",
+        "ratingKey": "101",
+        "librarySectionID": "1",
+        "title": "A Movie",
+        "type": "movie",
+        "viewedAt": "1761000000",
+        "accountID": "7"
+      },
+      {
+        "historyKey": "/status/sessions/history/9002",
+        "key": "/library/metadata/5002",
+        "ratingKey": "5002",
+        "librarySectionID": "2",
+        "grandparentRatingKey": "3001",
+        "title": "Second",
+        "type": "episode",
+        "viewedAt": 1760000000,
+        "accountID": 12
+      }
+    ]
+  }
+}

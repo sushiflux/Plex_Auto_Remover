@@ -1,6 +1,16 @@
+# Allow-list: the build context holds only what the Dockerfile copies.
+*
+!backend/
+!frontend/
+!docs/handbuch/*.pdf
+!version.txt
+!docker-entrypoint.sh
+
 /intern/
-.git/
-bin/
-obj/
-node_modules/
-dist/
+**/bin
+**/obj
+**/node_modules
+frontend/dist/
+frontend/e2e/
+frontend/test-results/
+*.db*

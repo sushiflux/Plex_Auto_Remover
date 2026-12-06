@@ -1,0 +1,37 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "Metadata": [
+      {
+        "ratingKey": "101",
+        "key": "/library/metadata/101",
+        "guid": "plex://movie/5d7768ba96b655001fdc0ee1",
+        "type": "movie",
+        "title": "A Movie",
+        "year": 2020,
+        "thumb": "/library/metadata/101/thumb/1700000000",
+        "addedAt": 1600000000,
+        "lastViewedAt": 1700000000,
+        "viewCount": 2,
+        "viewOffset": 120000,
+        "librarySectionID": 1,
+        "Media": [
+          {
+            "id": 1,
+            "Part": [
+              { "id": 11, "file": "/data/movies/A Movie (2020)/A Movie (2020) - cd1.mkv", "size": 1000 },
+              { "id": 12, "file": "/data/movies/A Movie (2020)/A Movie (2020) - cd2.mkv", "size": 1500 }
+            ]
+          },
+          {
+            "id": 2,
+            "Part": [
+              { "id": 21, "file": "/data/movies/A Movie (2020)/A Movie (2020) - 4K.mkv", "size": 9000 }
+            ]
+          }
+        ],
+        "Label": [ { "tag": "Keep" } ]
+      }
+    ]
+  }
+}

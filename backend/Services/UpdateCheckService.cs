@@ -14,11 +14,16 @@ public sealed class UpdateCheckResult
     public string DockerTag { get; init; } = "latest";
     public string? ReleaseUrl { get; init; }
     public DateTimeOffset CheckedAt { get; init; }
-    public string? Error { get; init; }
+
+    /// <summary>German text of the failed check; <see cref="ErrorNotice"/> has code and params.</summary>
+    public string? Error => ErrorNotice?.Message;
+
+    public Notice? ErrorNotice { get; init; }
 }
 
-public sealed partial class UpdateCheckService(IHttpClientFactory httpClientFactory)
+public sealed partial class UpdateCheckService(IHttpClientFactory httpClientFactory, ILogger<UpdateCheckService> logger)
 {
+    public const string HttpClientName = "github";
     private const string ReleasesApiUrl = "https://api.github.com/repos/sushiflux/Plex_Auto_Remover/releases?per_page=30";
 
     private UpdateCheckResult? _cached;
@@ -47,7 +52,7 @@ public sealed partial class UpdateCheckService(IHttpClientFactory httpClientFact
 
         try
         {
-            var client = httpClientFactory.CreateClient("github");
+            var client = httpClientFactory.CreateClient(HttpClientName);
             client.Timeout = TimeSpan.FromSeconds(10);
             client.DefaultRequestHeaders.UserAgent.Clear();
             client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("PlexAutoRemover", "1.0"));
@@ -64,7 +69,7 @@ public sealed partial class UpdateCheckService(IHttpClientFactory httpClientFact
                     SelectedChannel = normalizedChannel,
                     DockerTag = ChannelToDockerTag(normalizedChannel),
                     CheckedAt = now,
-                    Error = $"GitHub returned HTTP {(int)resp.StatusCode} ({resp.ReasonPhrase})."
+                    ErrorNotice = Notices.UpdateGithubHttpError.Create((int)resp.StatusCode)
                 };
             }
 
@@ -117,8 +122,9 @@ public sealed partial class UpdateCheckService(IHttpClientFactory httpClientFact
             _cachedAt = now;
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
+            logger.LogWarning(ex, "Update check failed");
             return new UpdateCheckResult
             {
                 UpdateAvailable = false,
@@ -126,7 +132,12 @@ public sealed partial class UpdateCheckService(IHttpClientFactory httpClientFact
                 SelectedChannel = normalizedChannel,
                 DockerTag = ChannelToDockerTag(normalizedChannel),
                 CheckedAt = now,
-                Error = $"Update check failed: {ex.Message}"
+                ErrorNotice = ex switch
+                {
+                    TaskCanceledException => Notices.UpdateGithubTimeout.Create(10),
+                    System.Text.Json.JsonException => Notices.UpdateGithubBadResponse.Create(),
+                    _ => Notices.UpdateGithubUnreachable.Create()
+                }
             };
         }
     }

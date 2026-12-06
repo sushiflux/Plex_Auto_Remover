@@ -4,15 +4,16 @@
   <Repository>ghcr.io/sushiflux/plex-auto-remover:latest</Repository>
   <Registry>https://github.com/sushiflux/Plex_Auto_Remover/pkgs/container/plex-auto-remover</Registry>
   <Network>bridge</Network>
+  <ExtraParams>--security-opt=no-new-privileges:true --cap-drop=ALL --cap-add=CHOWN --cap-add=FOWNER --cap-add=DAC_READ_SEARCH --cap-add=SETUID --cap-add=SETGID --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m</ExtraParams>
   <Privileged>false</Privileged>
   <Support>https://github.com/sushiflux/Plex_Auto_Remover/issues</Support>
   <Project>https://github.com/sushiflux/Plex_Auto_Remover</Project>
   <Overview>
-    Plex Auto Remover inspects your Plex Media Server on a schedule (e.g. every 3 months) for movies and TV shows that have never been watched or have not been touched for a configurable number of days. You review and confirm deletions in the built-in Web UI (with optional Discord webhook reminder).&#xD;
+    Plex Auto Remover checks your Plex Media Server regularly for movies and TV shows that nobody has watched for a long time. It looks at all Plex users of the server together, so a title is only suggested when nobody has touched it. You sign in with an admin account of the app itself; on the first start a one-time setup code is written to a file in the appdata folder. You review the suggestions in the Web UI and confirm them, then the titles are deleted through Plex. An optional Discord reminder tells you when something is waiting.&#xD;
     &#xD;
-    Plex Auto Remover prüft deinen Plex Media Server regelmäßig (z. B. alle 3 Monate) auf Filme und Serien, die noch nie geschaut oder seit einer konfigurierbaren Anzahl Tage nicht mehr berührt wurden. Du prüfst und bestätigst die Löschung bequem in der Web-GUI (optional mit Discord-Webhook-Erinnerung).&#xD;
+    Plex Auto Remover prüft deinen Plex Media Server regelmäßig auf Filme und Serien, die lange niemand geschaut hat. Dabei werden alle Plex-Benutzer des Servers zusammen betrachtet, ein Titel wird also nur vorgeschlagen, wenn ihn niemand angefasst hat. Du meldest dich mit einem eigenen Admin-Konto der App an; beim ersten Start wird ein einmaliger Einrichtungscode in eine Datei im Appdata-Ordner geschrieben. Die Vorschläge prüfst und bestätigst du in der Web-Oberfläche, danach werden die Titel über Plex gelöscht. Eine optionale Discord-Erinnerung sagt dir Bescheid, wenn etwas wartet.&#xD;
     &#xD;
-    Requirements / Voraussetzungen: Plex Media Server URL &amp; X-Plex-Token; SQLite database should live on a cache/pool path such as /mnt/cache/appdata/plex-auto-remover.
+    Requirements / Voraussetzungen: Plex Media Server URL &amp; X-Plex-Token. In the Plex server settings, "Allow media deletion" must be enabled for the default deletion method / In den Plex-Servereinstellungen muss "Löschen von Medien erlauben" aktiviert sein, damit die Standard-Löschmethode funktioniert. The data folder should live on a cache/pool path such as /mnt/cache/appdata/plex-auto-remover.
   </Overview>
   <Requires>Plex Media Server URL &amp; Token / Plex Media Server URL &amp; Token</Requires>
   <Category>MediaApp:Video Tools:</Category>
@@ -23,8 +24,10 @@
   <Screenshot>https://raw.githubusercontent.com/sushiflux/Plex_Auto_Remover/main/docs/screenshots/candidates.png</Screenshot>
   <ReadMe>https://github.com/sushiflux/Plex_Auto_Remover#readme</ReadMe>
   <Config Name="Web UI Port" Target="8080" Default="5281" Mode="tcp" Description="Web UI Port" Type="Port" Display="always" Required="true" Mask="false">5281</Config>
-  <Config Name="AppData Config" Target="/config" Default="/mnt/cache/appdata/plex-auto-remover" Mode="rw" Description="SQLite database location (use cache/pool drive)" Type="Path" Display="always" Required="true" Mask="false">/mnt/cache/appdata/plex-auto-remover</Config>
-  <Config Name="Media Share" Target="/media" Default="/mnt/user/media" Mode="rw" Description="Root path to your Unraid media shares" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/media</Config>
-  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID (Unraid default: 99)" Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
-  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID (Unraid default: 100)" Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+  <Config Name="AppData Config" Target="/config" Default="/mnt/cache/appdata/plex-auto-remover" Mode="rw" Description="Database, settings and keys (use cache/pool drive) / Datenbank, Einstellungen und Schlüssel (Cache/Pool-Laufwerk verwenden)" Type="Path" Display="always" Required="true" Mask="false">/mnt/cache/appdata/plex-auto-remover</Config>
+  <Config Name="Media Share" Target="/media" Default="/mnt/user/media" Mode="rw" Description="Optional. Only needed for the optional filesystem deletion method; the default deletion goes through Plex and needs no mount. / Optional. Nur für die optionale Löschmethode über das Dateisystem nötig; die Standard-Löschung läuft über Plex und braucht keinen Mount." Type="Path" Display="always" Required="false" Mask="false">/mnt/user/media</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User ID (Unraid default: 99). Digits only, not 0 (root); otherwise the container stops with a message. / Nur Ziffern, nicht 0 (root); sonst beendet sich der Container mit einer Meldung." Type="Variable" Display="advanced" Required="true" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group ID (Unraid default: 100). Digits only, not 0 (root); otherwise the container stops with a message. / Nur Ziffern, nicht 0 (root); sonst beendet sich der Container mit einer Meldung." Type="Variable" Display="advanced" Required="true" Mask="false">100</Config>
+  <Config Name="Allowed hosts" Target="ALLOWED_HOSTS" Default="" Mode="" Description="Extra host names allowed in the browser address, comma-separated. IPs, localhost, single-label and .local/.lan/.home.arpa/.internal names are always allowed. / Zusätzliche Hostnamen, die in der Browser-Adresse erlaubt sind, durch Komma getrennt. IPs, localhost, einteilige Namen und .local/.lan/.home.arpa/.internal sind immer erlaubt." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Trusted proxies" Target="TRUSTED_PROXIES" Default="" Mode="" Description="Only when the app runs behind a reverse proxy with HTTPS: its IP addresses or networks, comma-separated (e.g. 172.17.0.1 or 10.0.0.0/8). Leave empty otherwise. / Nur wenn die App hinter einem Reverse-Proxy mit HTTPS läuft: dessen IP-Adressen oder Netze, durch Komma getrennt (z. B. 172.17.0.1 oder 10.0.0.0/8). Sonst leer lassen." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
 </Container>

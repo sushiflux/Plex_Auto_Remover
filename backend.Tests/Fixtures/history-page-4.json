@@ -1,0 +1,17 @@
+{
+  "MediaContainer": {
+    "size": 1,
+    "totalSize": 5,
+    "offset": 4,
+    "Metadata": [
+      {
+        "historyKey": "/status/sessions/history/9001",
+        "key": "/library/metadata/101",
+        "title": "A Movie without ratingKey attribute",
+        "type": "movie",
+        "viewedAt": 1759000000,
+        "accountID": 1
+      }
+    ]
+  }
+}

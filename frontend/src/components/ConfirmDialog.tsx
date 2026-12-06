@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { Modal } from './Modal';
+import { Button } from './Button';
 
 interface ConfirmOptions {
   title: string;
@@ -12,77 +14,58 @@ interface PendingConfirm extends ConfirmOptions {
   resolve: (value: boolean) => void;
 }
 
+/**
+ * Promise-based confirmation in our own dialog (never window.confirm). The action is named on the button,
+ * destructive confirmations use the destructive tone and start with focus on "Cancel".
+ */
 export function useConfirm() {
   const [pending, setPending] = useState<PendingConfirm | null>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
+  // Keep the last texts while the dialog fades out.
+  const lastRef = useRef<PendingConfirm | null>(null);
+  if (pending) lastRef.current = pending;
+  const shown = pending ?? lastRef.current;
 
-  const confirm = (options: ConfirmOptions): Promise<boolean> =>
-    new Promise((resolve) => {
-      setPending({ ...options, resolve });
-    });
+  const confirm = useCallback(
+    (options: ConfirmOptions): Promise<boolean> =>
+      new Promise((resolve) => {
+        setPending({ ...options, resolve });
+      }),
+    [],
+  );
 
-  useEffect(() => {
-    if (!pending) return;
-    cancelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        pending.resolve(false);
-        setPending(null);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [pending]);
+  const close = (value: boolean) => {
+    pending?.resolve(value);
+    setPending(null);
+  };
 
-  const dialog: ReactNode = pending ? (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
-      onClick={() => {
-        pending.resolve(false);
-        setPending(null);
-      }}
+  const dialog: ReactNode = shown ? (
+    <Modal
+      open={pending !== null}
+      onClose={() => close(false)}
+      role="alertdialog"
+      labelledBy="confirm-title"
+      describedBy="confirm-desc"
+      notch={false}
+      centered
+      initialFocus={shown.destructive ? cancelRef : confirmRef}
     >
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-title"
-        aria-describedby="confirm-desc"
-        className="w-full max-w-md rounded-[10px] border border-[var(--c-border)] bg-[var(--c-surface)] p-6 shadow-xl space-y-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="confirm-title" className="text-lg font-semibold text-[var(--c-text)]">
-          {pending.title}
-        </h2>
-        <p id="confirm-desc" className="text-sm leading-relaxed text-[var(--c-text-muted)] whitespace-pre-wrap">
-          {pending.message}
-        </p>
-        <div className="flex justify-end gap-3 pt-2">
-          <button
-            ref={cancelRef}
-            type="button"
-            onClick={() => {
-              pending.resolve(false);
-              setPending(null);
-            }}
-            className="px-4 py-2 rounded-[6px] border border-[var(--c-border)] bg-[var(--c-surface)] text-sm font-medium text-[var(--c-text)] hover:bg-[var(--c-surface-alt)] cursor-pointer"
-          >
-            {pending.cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              pending.resolve(true);
-              setPending(null);
-            }}
-            className={`px-4 py-2 rounded-[6px] text-sm font-medium text-white cursor-pointer ${
-              pending.destructive ? 'bg-[var(--c-danger)]' : 'bg-[var(--c-accent)]'
-            }`}
-          >
-            {pending.confirmLabel}
-          </button>
-        </div>
+      <h2 id="confirm-title" className="text-lg font-semibold">
+        {shown.title}
+      </h2>
+      <p id="confirm-desc" className="mt-2 text-sm leading-relaxed text-[var(--c-text-muted)] whitespace-pre-wrap">
+        {shown.message}
+      </p>
+      <div className="flex justify-end gap-2 pt-5">
+        <Button ref={cancelRef} variant="outline" onClick={() => close(false)}>
+          {shown.cancelLabel}
+        </Button>
+        <Button ref={confirmRef} variant={shown.destructive ? 'danger-fill' : 'primary'} onClick={() => close(true)}>
+          {shown.confirmLabel}
+        </Button>
       </div>
-    </div>
+    </Modal>
   ) : null;
 
   return { confirm, dialog };
