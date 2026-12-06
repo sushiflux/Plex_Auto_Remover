@@ -1,0 +1,28 @@
+#!/bin/sh
+# After a commit the prompt counter (.git/prompt-count, read by pre-commit) starts again; version.txt and the changelog heading were
+# already written by the pre-commit hook.
+# Backup of the git-ignored intern/ folder: when the local git config key "intern.sync" holds a command prefix (set per clone, never
+# part of this repository), "<command> save <repo root>" runs detached in the background and its output goes to .git/intern-sync.log.
+# Key not set = nothing happens. This hook never fails and never blocks the commit.
+
+repo_root=$(git rev-parse --show-toplevel) || exit 0
+git_dir=$(git rev-parse --absolute-git-dir) || exit 0
+rm -f "$git_dir/prompt-count"
+
+# Only this clone's own config file: a global/system key or "git -c" must never decide what runs here
+sync_cmd=$(git config --local --get intern.sync 2>/dev/null) || sync_cmd=""
+if [ -n "$sync_cmd" ]; then
+    (
+        # The hook runs with this repository's git variables; the tool must not inherit them
+        unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_OBJECT_DIRECTORY GIT_COMMON_DIR
+        log="$git_dir/intern-sync.log"
+        {
+            printf '%s save\n' "$(date '+%Y-%m-%d %H:%M:%S')"
+            # The value is a shell command prefix with quoted words: eval splits it into words, the call itself needs no further eval
+            eval "set -- $sync_cmd" && "$@" save "$repo_root"
+            printf 'exit code %s\n' "$?"
+        } >> "$log" 2>&1
+    ) </dev/null >/dev/null 2>&1 &
+fi
+
+exit 0
